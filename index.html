@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>오늘의 럭키 가챠 · 크리스마스</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #332b3d;
+        --muted: #8f8298;
+        --pink: #ff6585;
+        --cream: #fffaf1;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #fff7f5;
+        color: var(--ink);
+        font:
+          15px/1.6 system-ui,
+          -apple-system,
+          "Apple SD Gothic Neo",
+          sans-serif;
+        background-image: radial-gradient(#e6d8dc 1px, transparent 1px);
+        background-size: 22px 22px;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        color: inherit;
+      }
+      button:disabled {
+        cursor: wait;
+      }
+      main {
+        max-width: 850px;
+        margin: auto;
+        padding: 32px 22px 60px;
+      }
+      .brand {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 1px;
+      }
+      .brand span:last-child {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 500;
+        letter-spacing: 0;
+      }
+      .intro {
+        text-align: center;
+        margin: 37px 0 29px;
+      }
+      .tag {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        color: #bf6381;
+      }
+      h1 {
+        font-size: clamp(33px, 7vw, 51px);
+        line-height: 1.2;
+        letter-spacing: -2px;
+        margin: 12px 0;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--pink);
+      }
+      .intro p {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 0;
+      }
+      .machine {
+        background: #ffdfdf;
+        border: 2px solid var(--ink);
+        border-radius: 27px;
+        box-shadow: 0 7px 0 #eab8c3;
+        padding: 22px 20px 24px;
+        position: relative;
+      }
+      .machine-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .machine-title {
+        font-size: 12px;
+        letter-spacing: 2px;
+        font-weight: 850;
+      }
+      .lights {
+        display: flex;
+        gap: 6px;
+      }
+      .lights i {
+        height: 8px;
+        width: 8px;
+        background: #ff8b9e;
+        border: 1px solid #60434f;
+        border-radius: 50%;
+      }
+      .lights i:nth-child(2) {
+        background: #ffe8a3;
+      }
+      .lights i:nth-child(3) {
+        background: #b0d9c6;
+      }
+      .window {
+        background: #fffaf8;
+        border: 2px solid var(--ink);
+        border-radius: 16px;
+        position: relative;
+        padding: 24px 0;
+        box-shadow: inset 0 4px 12px #a4838e17;
+      }
+      .viewport {
+        overflow: hidden;
+        touch-action: pan-y;
+        user-select: none;
+        cursor: grab;
+        height: 202px;
+        position: relative;
+      }
+      .viewport:active {
+        cursor: grabbing;
+      }
+      .track {
+        display: flex;
+        gap: 12px;
+        width: max-content;
+        will-change: transform;
+        align-items: stretch;
+      }
+      .ticket {
+        width: 148px;
+        height: 202px;
+        flex-shrink: 0;
+        border: 1.5px solid #dcced4;
+        border-radius: 12px;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 17px 12px 12px;
+        position: relative;
+      }
+      .ticket[data-kind="miss"] {
+        background: #f1edf5;
+      }
+      .ticket[data-kind="prize"] {
+        background: #fff9df;
+      }
+      .ticket.selected {
+        border: 3px solid #ff6585;
+        background: #fff1cd;
+        box-shadow: 0 0 0 4px #ff658525;
+      }
+      .ticket.selected[data-kind="miss"] {
+        background: #eee7f6;
+        border-color: #a08cad;
+        box-shadow: 0 0 0 4px #bca8c025;
+      }
+      .ticket .symbol {
+        font-size: 53px;
+        line-height: 1.35;
+        margin: 8px 0 11px;
+      }
+      .ticket b {
+        font-size: 13px;
+        line-height: 1.5;
+        word-break: keep-all;
+      }
+      .ticket small {
+        color: #a18b98;
+        font-size: 9px;
+        letter-spacing: 1px;
+        margin-top: auto;
+      }
+      .pointer {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2;
+        pointer-events: none;
+      }
+      .pointer.top {
+        top: -10px;
+        width: 24px;
+        height: 23px;
+        background: var(--pink);
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+        filter: drop-shadow(0 2px 0 #000);
+      }
+      .pointer.bottom {
+        bottom: -8px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--pink);
+        border: 2px solid var(--ink);
+      }
+      .window:after,
+      .window:before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 27px;
+        z-index: 1;
+        pointer-events: none;
+      }
+      .window:before {
+        left: 0;
+        background: linear-gradient(90deg, #fffaf8, transparent);
+        border-radius: 16px 0 0 16px;
+      }
+      .window:after {
+        right: 0;
+        background: linear-gradient(-90deg, #fffaf8, transparent);
+        border-radius: 0 16px 16px 0;
+      }
+      .machine-bottom {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px 4px 0;
+        gap: 12px;
+      }
+      .odds {
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      .odds b {
+        font-size: 23px;
+        letter-spacing: -1px;
+      }
+      .odds small {
+        display: block;
+        color: #8d6373;
+        font-size: 10px;
+      }
+      .slot {
+        border-radius: 20px;
+        background: #473442;
+        width: 64px;
+        height: 10px;
+        border: 2px solid #8b6777;
+      }
+      .draw {
+        border: 2px solid var(--ink);
+        background: #ff6987;
+        color: white;
+        padding: 13px 26px;
+        font-weight: 850;
+        border-radius: 12px;
+        box-shadow: 0 4px 0 #994b66;
+        transition:
+          transform 0.15s,
+          box-shadow 0.15s;
+        white-space: nowrap;
+      }
+      .draw:hover {
+        background: #ff5578;
+      }
+      .draw:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #994b66;
+      }
+      .draw:disabled {
+        background: #cf9da9;
+        box-shadow: 0 4px 0 #9c7e89;
+      }
+      .hint {
+        text-align: center;
+        color: var(--muted);
+        font-size: 11px;
+        margin: 18px 0 0;
+      }
+      .result {
+        text-align: center;
+        min-height: 100px;
+        padding: 22px 0 10px;
+      }
+      .result h2 {
+        font-size: 20px;
+        margin: 0 0 5px;
+        letter-spacing: -0.5px;
+      }
+      .result p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .result.won h2 {
+        color: #d9466c;
+      }
+      .foot {
+        font-size: 14px;
+        color: var(--muted);
+        text-align: center;
+        margin-top: 25px;
+      }
+      .confetti {
+        position: fixed;
+        pointer-events: none;
+        inset: 0;
+        overflow: hidden;
+        z-index: 10;
+      }
+      .confetti i {
+        position: absolute;
+        top: -30px;
+        width: 9px;
+        height: 17px;
+        animation: fall 1.9s ease-in forwards;
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(110vh) rotate(650deg);
+        }
+      }
+      button:focus-visible,
+      .viewport:focus-visible {
+        outline: 3px solid #8c6abc;
+        outline-offset: 5px;
+      }
+      @media (max-width: 580px) {
+        main {
+          padding: 22px 16px 40px;
+        }
+        .intro {
+          margin-top: 30px;
+        }
+        .machine {
+          padding: 18px 12px 21px;
+          border-radius: 22px;
+        }
+        .machine-title {
+          font-size: 10px;
+        }
+        .machine-bottom {
+          padding-inline: 2px;
+        }
+        .slot {
+          display: none;
+        }
+        .draw {
+          padding: 12px 19px;
+          font-size: 14px;
+        }
+        .result {
+          min-height: 104px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .confetti {
+          display: none;
+        }
+      }
+
+      .result-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        border-radius: inherit;
+        background: #50304365;
+        padding: 10px 8px;
+        display: grid;
+        grid-template-rows: minmax(0, 1fr);
+        place-items: center;
+      }
+      .result-panel {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto auto;
+        width: min(100%, 420px);
+        height: 100%;
+        min-height: 0;
+        text-align: center;
+      }
+      .result-card {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        object-fit: contain;
+      }
+      .result-overlay .save-status {
+        margin: 0;
+        color: #fff;
+        font-size: 12px;
+      }
+      .result-overlay .save-status:not(:empty) {
+        margin-top: 4px;
+      }
+      .result-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .result-actions button {
+        border: 2px solid var(--ink);
+        border-radius: 12px;
+        min-height: 44px;
+        padding: 5px 8px;
+        font-weight: 800;
+        font-size: clamp(12px, 3.5vw, 14px);
+        background: #fff;
+        color: var(--ink);
+      }
+      .result-actions .retry-draw {
+        background: #ff6987;
+      }
+      .result-actions button:disabled {
+        opacity: 0.55;
+      }
+      .lineup-section {
+        margin-top: 36px;
+        padding: 24px 0 0;
+      }
+      .lineup-section .foot {
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 1.6;
+        color: var(--ink);
+        max-width: 350px;
+        margin: 0 auto 20px;
+        text-wrap: balance;
+      }
+      .gift-lineup {
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+      }
+      .gift-lineup li {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+        background: #fffdfc;
+        border: 1px solid #e8cfd6;
+        border-radius: 20px;
+        padding: 22px 14px 20px;
+        box-shadow: 0 4px 0 #eddbe0;
+        min-width: 0;
+      }
+      .gift-number {
+        position: absolute;
+        left: 13px;
+        top: 10px;
+        font-size: 14px;
+        color: #916b7c;
+        font-weight: 700;
+      }
+      .gift-icon {
+        display: grid;
+        place-items: center;
+        width: 64px;
+        height: 64px;
+        border-radius: 21px;
+        background: #ffe4e9;
+        font-size: 34px;
+        line-height: 1;
+      }
+      .gift-name {
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.5;
+        text-align: center;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      .gift-lineup li:nth-child(3n + 2) .gift-icon {
+        background: #e5f0ec;
+      }
+      .gift-lineup li:nth-child(3n) .gift-icon {
+        background: #ece6f5;
+      }
+      @media (max-width: 580px) {
+        .gift-lineup {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+        .gift-lineup li {
+          padding: 24px 10px 17px;
+          border-radius: 17px;
+        }
+        .lineup-section .foot {
+          font-size: 16px;
+          max-width: 280px;
+        }
+        .gift-icon {
+          width: 58px;
+          height: 58px;
+          font-size: 30px;
+        }
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+      .intro {
+        margin-top: 12px;
+      }
+      @media (max-width: 580px) {
+        .intro {
+          margin-top: 12px;
+        }
+      }
+      :root {
+        --ink: #203b30;
+        --muted: #4e6659;
+        --pink: #a62638;
+        --cream: #fff9ea;
+        --holly: #164735;
+        --gold: #e9be70;
+      }
+      body {
+        background-color: #edf3ea;
+        background-image:
+          radial-gradient(circle, #fff 0 2px, transparent 2.4px),
+          radial-gradient(circle, #fafcf7 0 1px, transparent 1.5px);
+        background-size:
+          43px 43px,
+          29px 29px;
+        background-position:
+          0 0,
+          12px 17px;
+      }
+      .intro .tag {
+        color: #8b2533;
+        font-size: 12px;
+        letter-spacing: 1.5px;
+      }
+      .intro p,
+      .hint {
+        font-size: 14px;
+      }
+      .tree-mark {
+        display: block;
+        font-size: 35px;
+        margin-bottom: 6px;
+      }
+      .machine {
+        background: linear-gradient(155deg, #235840, #123c2e);
+        border-color: #133829;
+        box-shadow:
+          inset 0 0 0 1px #d9ad64,
+          0 7px 0 #103629,
+          0 16px 28px #173c302c;
+      }
+      .machine-title {
+        color: #fff3d2;
+      }
+      .lights {
+        gap: 9px;
+      }
+      .lights i,
+      .lights i:nth-child(2),
+      .lights i:nth-child(3) {
+        width: 10px;
+        height: 10px;
+        border: 1px solid #ffffff80;
+        background: #f7cc78;
+        box-shadow: 0 0 7px #ffd27d9c;
+      }
+      .lights i:nth-child(2) {
+        background: #fff7da;
+      }
+      .lights i:nth-child(3) {
+        background: #ff8c91;
+      }
+      .window {
+        border-color: #d6aa65;
+      }
+      .ticket {
+        border-color: #c0cec4;
+      }
+      .ticket[data-kind="prize"] {
+        background: #fff6e5;
+      }
+      .ticket[data-kind="miss"] {
+        background: #f0f4ee;
+      }
+      .ticket.selected[data-kind="prize"] {
+        border-color: #a62638;
+        background: #fce8e4;
+      }
+      .ticket small {
+        color: #657163;
+      }
+      .draw,
+      .result-actions .retry-draw {
+        background: #aa283a;
+        color: #fff9ea;
+      }
+      .draw {
+        border-color: #efc785;
+        box-shadow: 0 4px 0 #681722;
+      }
+      .draw:hover {
+        background: #922132;
+      }
+      .draw:active {
+        box-shadow: 0 1px 0 #681722;
+      }
+      .draw:disabled {
+        background: #745648;
+        box-shadow: 0 4px 0 #463926;
+      }
+      .result-overlay {
+        background: #0c241ab0;
+      }
+      .lineup-section {
+        border-top: 1px solid #a2b7a5;
+        padding-top: 24px;
+      }
+      .lineup-section .foot {
+        color: #164735;
+      }
+      .gift-lineup li {
+        border-color: #c4d1c2;
+        background: #fffdf6;
+        box-shadow: 0 4px 0 #d8e3d8;
+      }
+      .gift-number {
+        color: #755b4d;
+      }
+      .gift-icon {
+        background: #f8dfdc;
+      }
+      .gift-lineup li:nth-child(3n + 2) .gift-icon {
+        background: #dcece0;
+      }
+      .gift-lineup li:nth-child(3n) .gift-icon {
+        background: #f8ebd1;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="intro">
+        <span class="tree-mark" aria-hidden="true">🎄</span
+        ><span class="tag">A LUCKY GACHA FOR DONGDONG</span>
+        <h1>두근두근,<br />오늘은 <em>뭐가 나올까?</em></h1>
+        <p>동동이를 위한 특별한 선물뽑기!</p>
+      </div>
+      <noscript
+        ><p>
+          이 미리보기에서는 뽑기가 실행되지 않아요. Safari에서 실행 링크를 열어
+          주세요.
+        </p></noscript
+      >
+      <section class="machine" aria-label="가로 슬라이드 뽑기">
+        <div id="machineControls">
+          <div class="machine-top">
+            <span class="machine-title">THE LUCKY BOX</span>
+            <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+          <div class="window">
+            <div class="pointer top"></div>
+            <div
+              class="viewport"
+              id="viewport"
+              tabindex="0"
+              role="button"
+              aria-label="옆으로 밀거나 Enter를 눌러 뽑기"
+            >
+              <div class="track" id="track" aria-hidden="true">
+                <div class="ticket" data-kind="prize">
+                  <span class="symbol">🏴‍☠️</span><b>원피스 피규어 랜덤!</b
+                  ><small>LUCKY GIFT</small>
+                </div>
+                <div class="ticket" data-kind="miss">
+                  <span class="symbol">☁️</span><b>꽝! 다음 기회에</b
+                  ><small>TRY AGAIN</small>
+                </div>
+                <div class="ticket" data-kind="prize">
+                  <span class="symbol">👟</span><b>러닝용품 랜덤!</b
+                  ><small>LUCKY GIFT</small>
+                </div>
+              </div>
+            </div>
+            <div class="pointer bottom"></div>
+          </div>
+          <div class="machine-bottom">
+            <div class="slot" aria-hidden="true"></div>
+            <button class="draw" id="draw">행운 뽑기 ↗</button>
+          </div>
+        </div>
+        <div
+          class="result-overlay"
+          id="result"
+          role="group"
+          aria-label="뽑기 결과"
+          tabindex="-1"
+          hidden
+        ></div>
+      </section>
+      <p class="hint">← 카드 영역을 옆으로 밀거나 뽑기 버튼을 눌러 주세요 →</p>
+
+      <section class="lineup-section" aria-labelledby="lineupTitle">
+        <h2 class="foot" id="lineupTitle">
+          김동동을 위한 랜덤의 랜덤 가챠 선물 라인업 !!
+        </h2>
+        <ol class="gift-lineup" id="giftLineup" role="list"></ol>
+      </section>
+    </main>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <script>
+      const prizes = [
+        { name: "하이큐 텀블러", emoji: "🏐", kind: "prize" },
+        { name: "원피스 피규어 랜덤!", emoji: "🏴‍☠️", kind: "prize" },
+        { name: "러닝용품 랜덤!", emoji: "👟", kind: "prize" },
+        { name: "쓸모없는 상품 랜덤", emoji: "📦", kind: "prize" },
+        { name: "귀멸의 칼날 랜덤상품!", emoji: "⚔️", kind: "prize" },
+        { name: "원피스 쪼리!", emoji: "🩴", kind: "prize" },
+        { name: "차량용 방향제!", emoji: "🚗", kind: "prize" },
+        { name: "배민 만원 쿠폰", emoji: "🛵", kind: "prize" },
+        { name: "다이소 만원 쿠폰", emoji: "🛍️", kind: "prize" },
+        { name: "인형뽑기 3판 지원권", emoji: "🧸", kind: "prize" },
+        { name: "인형뽑기 5판 지원권", emoji: "🕹️", kind: "prize" },
+        { name: "헬스용품 랜덤", emoji: "🏋️", kind: "prize" },
+        { name: "마사지 15분 쿠폰", emoji: "💆", kind: "prize" },
+        { name: "스포츠 양말", emoji: "🧦", kind: "prize" },
+        { name: "하이큐 마우스패드", emoji: "🏐", kind: "prize" },
+        { name: "카카오 이모티콘 선물 쿠폰", emoji: "💬", kind: "prize" },
+      ];
+      const misses = [
+        { name: "꽝! 다음 기회에", emoji: "☁️", kind: "miss" },
+        { name: "꽝! 행운 충전 중", emoji: "🫧", kind: "miss" },
+        {
+          name: "꽝! 아쉽지만 한 번 더",
+          emoji: "🥲",
+          kind: "miss",
+          canRetry: true,
+        },
+        { name: "꽝! 바람만 잡았네", emoji: "🍃", kind: "miss" },
+      ];
+      const retry = {
+        name: "꽝!!!인줄 알았지? 한번더 ^^",
+        emoji: "😆",
+        kind: "retry",
+      };
+      // Uniform integer rejection sampling.
+      function randomInt(max) {
+        const limit = Math.floor(4294967296 / max) * max;
+        const value = new Uint32Array(1);
+        do {
+          crypto.getRandomValues(value);
+        } while (value[0] >= limit);
+        return value[0] % max;
+      }
+      function pickOutcome() {
+        const slot = randomInt(30);
+        if (slot < 9) return prizes[randomInt(prizes.length)];
+        if (slot < 11) return retry;
+        return misses[(slot - 11) % misses.length];
+      }
+      const viewport = document.querySelector("#viewport"),
+        track = document.querySelector("#track"),
+        draw = document.querySelector("#draw"),
+        result = document.querySelector("#result");
+      const machineControls = document.querySelector("#machineControls");
+      let rolling = false,
+        animation = null,
+        finalIndex = 0,
+        startX = null;
+      function ticket(item, index) {
+        const card = document.createElement("div");
+        card.className = "ticket";
+        card.dataset.kind = item.kind;
+        card.dataset.index = index;
+        const icon = document.createElement("span");
+        icon.className = "symbol";
+        icon.textContent = item.emoji;
+        const name = document.createElement("b");
+        name.textContent = item.name;
+        const label = document.createElement("small");
+        label.textContent = item.kind === "prize" ? "LUCKY GIFT" : "TRY AGAIN";
+        card.append(icon, name, label);
+        return card;
+      }
+      function build(items) {
+        track.replaceChildren(...items.map(ticket));
+      }
+      function targetOffset(index) {
+        const card = track.children[index];
+        return (
+          viewport.clientWidth / 2 - card.offsetLeft - card.offsetWidth / 2
+        );
+      }
+      function position(index) {
+        track.style.transform = "translateX(" + targetOffset(index) + "px)";
+      }
+      function seed() {
+        build([
+          misses[0],
+          prizes[1],
+          prizes[2],
+          misses[1],
+          prizes[5],
+          misses[2],
+          prizes[6],
+        ]);
+        finalIndex = 3;
+        position(finalIndex);
+      }
+      function celebrate() {
+        const layer = document.querySelector("#confetti");
+        layer.replaceChildren();
+        for (let i = 0; i < 36; i++) {
+          const piece = document.createElement("i");
+          piece.style.left = i * 2.85 + "%";
+          piece.style.background = ["#ff7798", "#f5d379", "#9bcab4", "#b6a4dc"][
+            i % 4
+          ];
+          piece.style.animationDelay = (i % 7) * 0.06 + "s";
+          piece.style.rotate = i * 17 + "deg";
+          layer.append(piece);
+        }
+        setTimeout(() => layer.replaceChildren(), 2600);
+      }
+      function finish(outcome, index) {
+        if (!rolling) return;
+        track.style.transform = "translateX(" + targetOffset(index) + "px)";
+        if (animation) {
+          animation.cancel();
+          animation = null;
+        }
+        track.children[index].classList.add("selected");
+        finalIndex = index;
+        rolling = false;
+        draw.disabled = false;
+        draw.textContent = "한 번 더 뽑기 ↗";
+        viewport.setAttribute("aria-disabled", "false");
+        showResult(outcome);
+        if (outcome.kind === "prize") celebrate();
+      }
+      const cardThemes = {
+        prize: { background: "#fff4dd", accent: "#9c2939", label: "당첨!" },
+        retry: { background: "#fae4df", accent: "#94283a", label: "한 번 더!" },
+        miss: { background: "#e7f0e5", accent: "#2b6249", label: "꽝" },
+      };
+      function makeResultCard(outcome) {
+        const theme = cardThemes[outcome.kind];
+        const card = document.createElement("canvas");
+        card.className = "result-card";
+        card.width = 840;
+        card.height = 680;
+        card.setAttribute("role", "img");
+        card.setAttribute("aria-label", theme.label + " " + outcome.name);
+        const ctx = card.getContext("2d");
+        ctx.fillStyle = theme.background;
+        ctx.fillRect(0, 0, card.width, card.height);
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.roundRect(28, 28, 784, 624, 38);
+        ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.fillStyle = theme.accent;
+        ctx.font = "800 29px system-ui, sans-serif";
+        ctx.fillText("🎄 오늘의 럭키 가챠", 420, 113);
+        ctx.font = "134px system-ui, sans-serif";
+        ctx.fillText(outcome.emoji, 420, 317);
+        ctx.font = "800 37px system-ui, sans-serif";
+        ctx.fillText(theme.label, 420, 409);
+        ctx.fillStyle = "#332333";
+        ctx.font = "800 54px system-ui, sans-serif";
+        const lines =
+          outcome.kind === "retry"
+            ? ["꽝!!!인줄 알았지?", "한번더 ^^"]
+            : [outcome.name];
+        lines.forEach((line, index) =>
+          ctx.fillText(line, 420, 512 + index * 68, 712),
+        );
+        return card;
+      }
+      function resultButton(label) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        return button;
+      }
+      function downloadCard(file) {
+        const url = URL.createObjectURL(file);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = file.name;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      }
+      function showResult(outcome) {
+        const card = makeResultCard(outcome);
+        const actions = document.createElement("div");
+        actions.className = "result-actions";
+        if (outcome.kind === "retry" || outcome.canRetry) {
+          const again = resultButton("한 번 더 뽑기");
+          again.className = "retry-draw";
+          again.addEventListener("click", () => {
+            spin();
+            viewport.focus({ preventScroll: true });
+          });
+          actions.append(again);
+        }
+        const save = resultButton("이미지 저장하기");
+        save.disabled = true;
+        const close = resultButton("닫기");
+        close.addEventListener("click", () => {
+          hideResult();
+          draw.focus({ preventScroll: true });
+        });
+        actions.append(save, close);
+        const status = document.createElement("p");
+        status.className = "save-status";
+        status.setAttribute("role", "status");
+        card.toBlob((blob) => {
+          if (!blob) {
+            status.textContent = "이미지를 만들지 못했어요. 다시 뽑아 주세요.";
+            return;
+          }
+          const file = new File([blob], "lucky-gacha-result.png", {
+            type: "image/png",
+          });
+          save.disabled = false;
+          save.addEventListener("click", async () => {
+            status.textContent = "";
+            if (navigator.canShare?.({ files: [file] })) {
+              try {
+                await navigator.share({ files: [file] });
+                return;
+              } catch (error) {
+                if (error.name === "AbortError") return;
+              }
+            }
+            downloadCard(file);
+          });
+        }, "image/png");
+        const panel = document.createElement("div");
+        panel.className = "result-panel";
+        panel.append(card, actions, status);
+        result.replaceChildren(panel);
+        machineControls.inert = true;
+        result.hidden = false;
+        result.setAttribute("aria-label", card.getAttribute("aria-label"));
+        result.focus({ preventScroll: true });
+      }
+      function hideResult() {
+        result.hidden = true;
+        machineControls.inert = false;
+      }
+      const reelStartIndex = 2;
+      const reelResultIndex = 32;
+      function reelKeyframes() {
+        return [reelStartIndex, reelResultIndex].map((index) => ({
+          transform: "translateX(" + targetOffset(index) + "px)",
+        }));
+      }
+      function spin() {
+        if (rolling) return;
+        rolling = true;
+        draw.disabled = true;
+        draw.textContent = "두근두근 뽑는 중…";
+        viewport.setAttribute("aria-disabled", "true");
+        hideResult();
+        const outcome = pickOutcome();
+        const items = Array.from({ length: reelResultIndex + 7 }, () =>
+          pickOutcome(),
+        );
+        items[reelResultIndex] = outcome;
+        build(items);
+        position(reelStartIndex);
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        animation = track.animate(reelKeyframes(), {
+          duration: reduce ? 180 : 2500,
+          easing: "cubic-bezier(.3333,.4065,.82,1)",
+          fill: "forwards",
+        });
+        animation.finished
+          .then(() => finish(outcome, reelResultIndex))
+          .catch(() => {});
+      }
+      result.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          hideResult();
+          draw.focus({ preventScroll: true });
+        }
+      });
+      draw.addEventListener("click", spin);
+      viewport.addEventListener("pointerdown", (event) => {
+        if (rolling || !event.isPrimary || event.button !== 0) return;
+        startX = event.clientX;
+        viewport.setPointerCapture(event.pointerId);
+      });
+      viewport.addEventListener("pointerup", (event) => {
+        if (startX !== null && Math.abs(event.clientX - startX) > 35) spin();
+        startX = null;
+      });
+      viewport.addEventListener("pointercancel", () => {
+        startX = null;
+      });
+      viewport.addEventListener("lostpointercapture", () => {
+        startX = null;
+      });
+      viewport.addEventListener("keydown", (event) => {
+        if (["Enter", " ", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+          event.preventDefault();
+          spin();
+        }
+      });
+      function alignReel() {
+        if (rolling && animation) {
+          animation.effect.setKeyframes(reelKeyframes());
+        } else position(finalIndex);
+      }
+      if (typeof ResizeObserver !== "undefined")
+        new ResizeObserver(alignReel).observe(viewport);
+      else window.addEventListener("resize", alignReel);
+      const giftLineup = document.querySelector("#giftLineup");
+      giftLineup.append(
+        ...prizes.map((prize, index) => {
+          const item = document.createElement("li");
+          const number = document.createElement("span");
+          number.className = "gift-number";
+          number.textContent = index + 1 + ".";
+          number.setAttribute("aria-hidden", "true");
+          const icon = document.createElement("span");
+          icon.className = "gift-icon";
+          icon.textContent = prize.emoji;
+          icon.setAttribute("aria-hidden", "true");
+          const name = document.createElement("span");
+          name.className = "gift-name";
+          name.textContent = prize.name;
+          item.append(number, icon, name);
+          return item;
+        }),
+      );
+      seed();
+    </script>
+  </body>
+</html>
